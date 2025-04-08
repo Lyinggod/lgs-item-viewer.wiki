@@ -29,20 +29,20 @@ Drag and Drop rows to set the tab order.
 
 ### Item Configuration
 
-Due to the agnostic nature of the viewer, tab names as well as items that will be view must be defined in the module.
+Due to the agnostic nature of the viewer, tab names as well as items that will be viewed must be defined in the module via the _Define Fields_ button.
 
 For the purposes of this module, an item is considered to be any actor or item such as PC or a weapon, or journal.
 
 **Field Values**
 
-Before an item can be defined, its type and desired fields must determined.  
+Before an item can be defined, its type and desired fields must be determined.  
 
 - If familiar with JSON, a (dummy) item can be exported and the contents examined.
 - Use the provided macros to view actors and items: _Show Actor Info_ and _Show Item Info_.
-  - Modules will read items placed in folder _Field Test_.
-  - Modules show the field paths and values with items.
+  - The macros will read items placed in folder _Field Test_.
+  - The macros show the field paths and values with items.
   - Use custom field values to help identify correct paths.
-  - Click a path to selected it. Use CTRL+C to copy the path into memory.
+  - Click a path to selected it. Use CTRL+C to copy the path into memory and paste it into the _Object_ field.
 - Journals are not shown in the macros as they are addressed below.
 
 _Macro Example_
