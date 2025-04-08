@@ -1,6 +1,6 @@
-Welcome to the lgs-item-viewer wiki!
+Welcome!
 
-The wiki covers the following
+This wiki covers the following
 
 * Defining Items and Item fields
 * Defining new systems.
