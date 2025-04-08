@@ -82,4 +82,4 @@ Journals only have one field, _Name_. Other fields that are automatically added 
 
 **Drag and Drop**
 
-Rows in the _Configure Fields_ dialog may be dragged and dropped to determine the order they appear in the viewer, except for description or biography. These will always appear after all other fields defined in this dialog regardless of their order in the item list.
+Rows in the _Configure Fields_ dialog may be dragged and dropped within their item type to determine the order they appear in the viewer, except for description or biography. These will always appear after all other fields defined in this dialog regardless of their order in the item list.
