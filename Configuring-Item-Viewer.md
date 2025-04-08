@@ -10,7 +10,7 @@ Compendiums must be placed in a compendium folder called _Item Viewer_. Folders 
 
 ### Tab Configuration
 
-<img src="https://github.com/Lyinggod/lgs-item-viewer/blob/main/images/tab-configuration-dialogs.jpg" height=400>
+<img src="https://github.com/Lyinggod/lgs-item-viewer/blob/main/images/tab-configuration-dialogs.jpg" height=500>
 <img src="https://github.com/Lyinggod/lgs-item-viewer/blob/main/images/compendium-folder-example.jpg" height=400>
 
 Before the item viewer can be used, it must be configured by assigning a tab name and the name of the folder that will show the tab contents.
