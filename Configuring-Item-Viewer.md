@@ -1,12 +1,8 @@
 ## Compendium Preparation
 
-Compendiums must be placed in a compendium folder called _Item Viewer_. Folders within the Item Viewer folder are used to orgranize compendiums are into logical groups.
+Proper configuration requires the creation of a compendium folder with the name _Item Viewer_. 
 
-**Setup**
-
-- Create a compendium folder called "Item Viewer".
-- Inside the folder _Item Viewer_, place one folder for tab that will appear in the viewer. The folder names will not be representative of the tab names.
-- Inside each tab folder, place the compendiums who contents will be associated with the tab.
+Inside this folder, will be placed one folder for each tab that will be defined. These folders may hold any type of compendium but only items that have been defined will appear in the item viewer. The folders within the Item Viewer folder are used to organize compendiums into logical groups.
 
 ### Tab Configuration
 
@@ -15,7 +11,11 @@ Compendiums must be placed in a compendium folder called _Item Viewer_. Folders 
 
 The above images show the configuration of the tabs from _Configure Settings_ and the matching folder names in the compendium. All items in all compendiums in the folder will be combined by type and shown in tables when the tab is selected.
 
+**Note**: The example shown for tab configuration shows tab names and folder names with the same name. Folder names may be given any name so long as the correct name is recorded correctly in the configuration dialog.
+
 Before the item viewer can be used, it must be configured by assigning a tab name and the name of the folder that will show the tab contents.
+
+**Tab Configuration Fields and Button Descrition**
 
 - **+**: Add a new tab row
 - **Tab Name**: The name of the tab as shown in the viewer.
@@ -35,7 +35,7 @@ For the purposes of this module, an item is considered to be any actor or item s
 
 **Field Values**
 
-Before an item can be defined, its type and desired fields must be determined.  
+Before an item can be defined, its type and desired fields must be determined. The following are suggestions on determining the field paths.
 
 - If familiar with JSON, a (dummy) item can be exported and the contents examined.
 - Use the provided macros to view actors and items: _Show Actor Info_ and _Show Item Info_.
