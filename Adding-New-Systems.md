@@ -1,108 +1,193 @@
-# Item Viewer: Adding System-Specific Field Processing
+# Adding a New System to LGS Item Viewer Module
 
-The LGS Item Viewer is designed to be adaptable to various Foundry VTT game systems. While it provides a default way to display item data based on the fields you configure, sometimes a system requires specific formatting or processing for certain data points before they are shown to the user. This guide explains how to add system-specific processing logic, using a hypothetical "Sample System" as an example.
+This guide will walk you through adding support for a new game system to the LGS Item Viewer module for Foundry VTT v12.
 
-## Goal
+## Prerequisites
 
-Our goal is to modify how the `system.cost` field is displayed for items of type `gear`, `weapon`, and `armor` in the "Sample System". Instead of just showing the number (e.g., `100`), we want it to display with a currency symbol prepended (e.g., `$100`).
+- Basic understanding of JavaScript
+- Foundry VTT module development environment
+- Access to the module source code
 
 ## Steps
 
-1.  **Create the System File:**
-    *   Navigate to the `lgs-item-viewer` module directory within your Foundry `modules` folder.
-    *   Inside the `lgs-item-viewer` directory, create a new sub-directory named `systems` if it doesn't already exist.
-    *   Inside the `systems` directory, create a new file named `sample-system.js`. The filename should ideally correspond to the **System ID** of the game system you are targeting (e.g., `dnd5e.js`, `pf2e.js`). You can find the system ID in its `system.json` manifest file or by typing `game.system.id` in the Foundry console (F12). For this tutorial, we'll assume the ID is `samplesystem`.
+1. **Create the System File:**
+   * Navigate to the `lgs-item-viewer` module directory within your Foundry `modules` folder.
+   * Inside the `lgs-item-viewer` directory, create a new sub-directory named `systems` if it doesn't already exist.
+   * Inside the *`systems`* directory, create a new file named *`sample-system.js`*.
 
-2.  **Define the Processing Logic (`sample-system.js`):**
-    *   Open the newly created `sample-system.js`.
-    *   We need a function that takes the raw value of the `system.cost` field and returns the formatted string. Let's call it `processCost`.
+2. **Define the Processing Logic:**
+   * Open the newly created `sample-system.js`.
+   * Add the following code to the file:
 
-        ```javascript
-        /**
-         * Processes the cost value for specific item types in the Sample System.
-         * Prepends a dollar sign ($) to the cost.
-         * @param {Item} item - The item document (often unused but available).
-         * @param {*} costValue - The raw cost value from item.system.cost.
-         * @returns {string|*} Formatted cost string or original value.
-         */
-        function processCost(item, costValue) {
-          if (costValue === null || costValue === undefined) {
-            return costValue; // Return original if no value
-          }
-          return `$${String(costValue)}`; // Prepend $
-        }
-        ```
+```javascript
+/**
+ * sample-system.js
+ * Field processors for the Sample System in LGS Item Viewer
+ */
 
-    *   Now, we need to tell the Item Viewer *when* to use this function. We do this by exporting a `fieldProcessors` object. This object's keys are the **dot-notation paths** to the item fields we want to process. The values are *another* object where keys are **item types** and values are the processing functions.
+/**
+ * Format a cost value by adding a "$" prefix
+ * @param {Object} item - The item object
+ * @param {number|string} cost - The cost value to format
+ * @returns {string} The formatted cost
+ */
+function formatCost(item, cost) {
+  // Handle undefined or null cost
+  if (cost === undefined || cost === null) {
+    return '';
+  }
+  
+  // Convert to string if it's a number
+  const costStr = typeof cost === 'string' ? cost : String(cost);
+  
+  // Return with "$" prefix if cost exists
+  return costStr ? `$${costStr}` : '';
+}
 
-        ```javascript
-        // Export the main configuration object for this system
-        export const fieldProcessors = {
-          // Target the 'system.cost' field path
-          'system.cost': {
-            // When the item type is 'gear', use the processCost function
-            'gear': processCost,
-            // When the item type is 'weapon', use processCost
-            'weapon': processCost,
-            // When the item type is 'armor', use processCost
-            'armor': processCost
-            // You could use '*' as a wildcard for all types:
-            // '*': processCost
-          }
-          // Add other field paths and processors here if needed
-        };
-        ```
+/**
+ * Format the restriction status of an item
+ * @param {Object} item - The item object
+ * @param {boolean} isRestricted - Whether the item is restricted
+ * @returns {string} "(R)" if restricted, "-" otherwise
+ */
+function formatRestriction(item, isRestricted) {
+  return isRestricted === true ? "(R)" : "-";
+}
 
-3.  **Register the System File (`system-variations.js`):**
-    *   Open the `system-variations.js` file located in the main `lgs-item-viewer` module directory.
-    *   **Import:** At the top, add an import statement to bring in the `fieldProcessors` object you just exported from your system file:
+/**
+ * Process description text by replacing custom dice symbols
+ * @param {Object} item - The item object
+ * @param {string} description - The description text
+ * @returns {string} The processed description with symbols replaced
+ */
+function processDescription(item, description) {
+  // If description is not a string or is empty, return as is
+  if (!description || typeof description !== 'string') {
+    return description;
+  }
+  
+  // Replace dice symbols in the description
+  return replaceSymbols(description);
+}
 
-        ```javascript
-        // ** NEW SYSTEM IMPORT **
-        import { fieldProcessors as sampleSystemProcessors } from './systems/sample-system.js';
-        ```
+/**
+ * Replace system-specific symbols in text
+ * @param {string} text - The text containing symbols to replace
+ * @returns {string} The text with symbols replaced
+ */
+export function replaceSymbols(text) {
+  // Replace combat dice symbol [cd] (case insensitive)
+  return text.replace(/\[cd\]/gi, '<span class="combatDice">c</span>');
+}
 
-    *   **Register:** Scroll down to the `SYSTEM_PROCESSORS` constant. Add a new entry to this object. The key must be the **exact System ID** (lowercase) of your target system, and the value is the imported `fieldProcessors` object:
+/**
+ * Export the field processors object that maps field paths to processor functions
+ */
+export const fieldProcessors = {
+  // Process item costs
+  'system.cost': {
+    // Process cost for all item types
+    '*': formatCost
+  },
+  
+  // Process restriction status
+  'system.rarity.isrestricted': {
+    // Only process for gear, weapon, and armor types
+    'gear': formatRestriction,
+    'weapon': formatRestriction,
+    'armor': formatRestriction
+  },
+  
+  // Process description to replace dice symbols
+  'system.description': {
+    // Process description for all item types
+    '*': processDescription
+  }
+};
+```
 
-        ```javascript
-        const SYSTEM_PROCESSORS = {
-          // ... other systems ...
+3. **Import Your System into system-variations.js:**
+   * Open the `system-variations.js` file in the module's root directory.
+   * Add the import statement for your new system file:
 
-          // ** NEW SYSTEM REGISTRATION **
-          'samplesystem': sampleSystemProcessors,
+```javascript
+// Import the fieldProcessors and replaceSymbols from the Sample System file
+import { fieldProcessors as sampleSystemProcessors, replaceSymbols as sampleSystemReplacer } from './systems/sample-system.js';
+```
 
-          // ... potentially more systems ...
-        };
-        ```
-    *   *Optional:* If your system needed a `replaceSymbols` function (for text code replacement), you would import that as well and register it in the `SYSTEM_SYMBOL_REPLACERS` constant similarly.
+4. **Register Your System in the Processors Registry:**
+   * In the same `system-variations.js` file, find the `SYSTEM_PROCESSORS` constant.
+   * Add your system to the registry:
 
-4.  **Configure Item Viewer Fields:**
-    *   In Foundry, go to Module Settings -> LGS Item Viewer -> Define Fields.
-    *   Add or configure an Item Type entry named exactly matching one of the types you defined processing for (e.g., `gear`).
-    *   Within that Item Type, add a field where the "Object" path is exactly `system.cost`. Give it a user-friendly "Name" like "Cost".
+```javascript
+const SYSTEM_PROCESSORS = {
+  // Star Wars FFG system
+  'starwarsffg': starWarsFFGProcessors,
 
-5.  **Test:**
-    *   Ensure the "Sample System" (or the system with ID `samplesystem`) is active in your world.
-    *   Create items of type `gear`, `weapon`, or `armor` in a compendium configured for one of your Item Viewer tabs. Make sure these items have a numerical value set for their `system.cost` field.
-    *   Open the Item Viewer. Navigate to the tab containing your test items.
-    *   Observe the "Cost" column for your `gear`/`weapon`/`armor` items. They should now display with the `$` prefix (e.g., `$100`). Items of other types (or items without a `system.cost`) will not be affected by this specific processor.
+  // Conan 2d20 system
+  'conan2d20': conan2d20Processors,
 
-## Handling More Complex Data (Commentary)
+  // Sample System
+  'samplesystem': sampleSystemProcessors,
 
-The `processCost` example is straightforward because it deals with a simple value. Sometimes, a field might contain more complex data, like a structured object.
+  // Add more systems here as needed
+};
+```
 
-For example, imagine a vehicle item has a field `system.shields` with a value like `{ "fore": 1, "aft": 0, "port": 1, "starboard": 1 }`. Simply adding `system.shields` as a field in the Item Viewer configuration will likely display it as `[object Object]`, which isn't helpful.
+5. **Register Your Symbol Replacer (if applicable):**
+   * Find the `SYSTEM_SYMBOL_REPLACERS` constant in `system-variations.js`.
+   * Add your system's symbol replacer:
 
-To handle this, you would need to follow these steps:
+```javascript
+const SYSTEM_SYMBOL_REPLACERS = {
+  'starwarsffg': starWarsFFGReplacer,
+  // 'conan2d20': conanReplacer, // If Conan ever needed one
 
-1.  *Define a Processor Function*: Create a function (e.g., `processShields`) in your system-specific file (e.g., `your-system-id.js`).
+  // Add the sample system symbol replacer
+  'samplesystem': sampleSystemReplacer,
 
-2.  *Implement Processing Logic*: Inside this `processShields` function, you'll receive the shield object (e.g., `{ "fore": 1, ... }`) as the `value`. Your code needs to parse this object and build a user-friendly string representation, for instance, `"Shields: Fore 1, Aft 0, Port 1, Starboard 1"`.
+  // Add more systems here if they have a replaceSymbols function
+};
+```
 
-3.  *Register the Processor*: Within the `fieldProcessors` object that you export from your system file (`your-system-id.js`), you need to specify that for the field path `system.shields` and the item type `vehicle` (or whichever type applies), the `processShields` function should be used. This structure mirrors the `processCost` example shown earlier.
+## How It Works
 
-4.  *Import and Register Globally*: Ensure your system file (`your-system-id.js`) containing `processShields` and the updated `fieldProcessors` is correctly imported at the top of `system-variations.js`, and that its `fieldProcessors` are added to the main `SYSTEM_PROCESSORS` constant using your system's ID as the key.
+### Field Processing
+The module processes fields through these steps:
 
-5.  *Configure the Viewer Field*: In the Item Viewer's "Define Fields" settings, add (or ensure you have) a field configured for the `vehicle` item type with the "Object" path set to `system.shields`.
+1. When an item is viewed, the module calls `processSystemVariations(item, field, value)` for each field.
+2. This function checks if the current system has registered processors for that field.
+3. If a processor exists for the item's type (or a wildcard `'*'`), it calls that function.
+4. The processor formats the value and returns it for display.
 
-After completing these steps, when the Item Viewer encounters the `system.shields` field for a `vehicle` item, it will execute your custom `processShields` function. The viewer will then display the formatted string (e.g., `"Shields: Fore 1, Aft 0, Port 1, Starboard 1"`) returned by your function, instead of the unhelpful `[object Object]`. This approach allows you to handle arbitrarily complex data structures stored within item fields and present them in a readable format.
+### Symbol Replacement
+For text fields that may contain custom symbols:
+
+1. The module calls `replaceSystemSymbols(text)` on the field's value.
+2. This function finds the symbol replacer for the current system.
+3. The replacer converts text codes like `[cd]` into HTML that displays special symbols.
+
+## Testing Your System
+
+1. Ensure your system ID in Foundry matches what you registered in the module (`samplesystem`).
+2. Create test items with the fields you've defined processors for:
+   * Items with a `system.cost` value
+   * Gear, weapons, or armor with `system.rarity.isrestricted` set to true/false
+   * Items with `[cd]` in their descriptions
+3. View these items in the LGS Item Viewer to verify your formatting is applied correctly.
+
+## Troubleshooting
+
+If your processors aren't being applied:
+
+- Check console for errors (F12 in Foundry)
+- Verify system ID matches between Foundry and your registration
+- Confirm field paths match exactly how they appear in your system's data
+- Test with simple processors first before adding complex logic
+
+## Additional Notes
+
+- Remember that the system ID is case-sensitive
+- Field paths must match exactly how they appear in your system's data structure
+- Use the wildcard (`'*'`) for processors that should apply to all item types
+- Specific item type processors take precedence over wildcards
