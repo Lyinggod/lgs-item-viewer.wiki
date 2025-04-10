@@ -38,7 +38,7 @@ For the purposes of this module, an item is considered to be any actor or item s
 Before an item can be defined, its type and desired fields must be determined. The following are suggestions on determining the field paths.
 
 - If familiar with JSON, a (dummy) item can be exported and the contents examined.
-- Use the provided macros to view actors and items: _Show Actor Info_ and _Show Item Info_.
+- Use the macros from the <a href="https://github.com/Lyinggod/lgs-item-viewer/tree/main/macros">macros folder</a> to view actors and items: _Show Actor Info_ and _Show Item Info_.
   - The macros will read items placed in folder _Field Test_.
   - The macros show the field paths and values with items.
   - Use custom field values to help identify correct paths.
