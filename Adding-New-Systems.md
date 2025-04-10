@@ -4,13 +4,24 @@
 
 The LGS Item Viewer module for Foundry VTT allows users to view and interact with various items in their game systems. Different game systems structure their data in unique ways, and the Item Viewer needs to understand how to display this information correctly.
 
-This guide will show you how to customize the Item Viewer to properly display information for a custom system called "Sample System". We'll address these specific customization needs:
+This guide will show you how to customize the Item Viewer to properly display information for a custom system called "Sample System". For this tutorial the following customizations will be applied to certain fields in objects:
+
+### Tutorial Sections
+
+There are two sections to this tutorial. The first section covers configuring the module to customize the data found in object fields (e.g.: item cost).
+
+**Section 1**
+
+This section will demonstration how to set up the module to apply the following data modifications.
 
 1. Adding a "$" prefix to cost values
 2. Displaying "(R)" for restricted items or "-" for unrestricted items
-3. Replacing special codes in text with HTML representations (as an extension). This is optional as not all systems use special codes that are converted to symbols.
 
-By implementing these customizations, you'll ensure that items from your system displays correctly in the LGS Item Viewer, enhancing the player experience and making information more readable.
+**Section 2**
+
+This section is option and covers implement the use of special codes that some system used in descriptions and journals to become special symbols. This section is optional.
+
+# Section 1: Implement Field Processing
 
 ## Part 1: Basic Field Processing 
 
@@ -336,7 +347,7 @@ By properly registering your system, you connect your custom formatting logic to
 
 ********************************************************************************
 
-# Adding Symbol Replacement to Your System in LGS Item Viewer
+# Section 2: Adding Symbol Replacement to Your System in LGS Item Viewer
 
 This guide walks you through implementing symbol replacement functionality for your custom system in the LGS Item Viewer module. Many game systems use special symbols or icons in their text, and this feature allows you to convert text codes like `[dmg]` into properly formatted HTML that displays these symbols.
 
