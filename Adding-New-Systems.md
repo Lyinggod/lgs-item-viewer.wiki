@@ -333,3 +333,254 @@ Common registration issues include:
 - Incorrect exports in your system file
 
 By properly registering your system, you connect your custom formatting logic to the module's processing pipeline, enabling your system-specific display rules to take effect whenever the module displays items from your system.
+
+********************************************************************************
+
+# Adding Symbol Replacement to Your System in LGS Item Viewer
+
+This guide walks you through implementing symbol replacement functionality for your custom system in the LGS Item Viewer module. Many game systems use special symbols or icons in their text, and this feature allows you to convert text codes like `[dmg]` into properly formatted HTML that displays these symbols.
+
+## Understanding Symbol Replacement
+
+When a game system uses special icons or symbols in text (like dice symbols, damage types, or status effects), these are often implemented as HTML spans with specific CSS classes. The `replaceSymbols` function converts simple text codes into the proper HTML needed to display these icons.
+
+**Example:**
+Conan 2d20 uses "CD" to represent damage dice. The user would enter "Does XCD damage" in the journal or item description which would be converted, in normal eviewing, to <img src="https://github.com/Lyinggod/lgs-item-viewer/blob/main/images/symbol.jpg" width=100>.
+
+### Journals and Symbol Replacement
+
+Journals do not require special configuration. Any journals viewed through the Item Viewer will automatically be processed for symbol replacement, if symbol replacement has been defined.
+
+## Step 1: Examine Your System's Symbol Implementation
+
+Before you can implement symbol replacement, you need to understand how your system displays symbols. Follow these steps:
+
+1. Open a journal entry or item description in your game system that contains special symbols
+2. Right-click on a symbol and select "Inspect Element" (or press F12 and use the inspector tool)
+3. Look at the HTML used to create the symbol
+
+For example, upon inspection, you might discover that your system displays a damage symbol using:
+
+```html
+<span class="damageSymbol">c</span>
+```
+
+Note the class name (`damageSymbol`) and the character used (`c`). These will be important for your implementation.
+
+## Step 2: Create the replaceSymbols Function
+
+Open your system file (e.g., `your-system.js`) and add the `replaceSymbols` function:
+
+```javascript
+/**
+ * Replace system-specific symbol codes with HTML representations
+ * 
+ * This function searches for predefined codes in text (like [dmg]) and
+ * replaces them with the proper HTML spans to display special symbols.
+ * 
+ * @param {string} text - The text possibly containing symbol codes
+ * @returns {string} The text with symbol codes replaced by HTML
+ */
+export function replaceSymbols(text) {
+  // Safety check: only process strings
+  if (!text || typeof text !== 'string') {
+    return text;
+  }
+  
+  // Replace [dmg] with damage symbol HTML (case insensitive)
+  text = text.replace(/\[dmg\]/gi, '<span class="damageSymbol">c</span>');
+  
+  // You can add more replacements here as needed
+  // text = text.replace(/\[hit\]/gi, '<span class="hitSymbol">h</span>');
+  // text = text.replace(/\[crit\]/gi, '<span class="critSymbol">!</span>');
+  
+  return text;
+}
+```
+
+Key points about this function:
+
+1. We export it so it can be imported in `system-variations.js`
+2. We perform a safety check to ensure we're working with a string
+3. We use regular expressions with the `gi` flags:
+   - `g` for global (replace all occurrences)
+   - `i` for case-insensitive (match [DMG], [dmg], [Dmg], etc.)
+4. We replace each matched code with the HTML span needed to display the symbol
+5. You can add more replacements as needed for different symbols
+
+## Step 3: Add a Description Processor Function
+
+Now add a function to process text fields that might contain symbol codes:
+
+```javascript
+/**
+ * Process text fields to replace symbol codes
+ * 
+ * @param {Object} item - The item object
+ * @param {string} text - The raw text that might contain symbol codes
+ * @returns {string} The processed text with symbols replaced
+ */
+function processText(item, text) {
+  // Safety check: only process strings
+  if (!text || typeof text !== 'string') {
+    return text;
+  }
+  
+  // Replace any symbol codes in the text
+  return replaceSymbols(text);
+}
+```
+
+## Step 4: Update Your Field Processors
+
+Make sure your `fieldProcessors` export includes entries for any text fields that might contain symbol codes:
+
+```javascript
+export const fieldProcessors = {
+  // ... your existing processors
+  
+  // Process item descriptions for symbol replacement
+  'system.description': {
+    '*': processText
+  },
+  
+  // Process item notes for symbol replacement (if your system uses them)
+  'system.notes': {
+    '*': processText
+  },
+  
+  // Add more text fields as needed
+};
+```
+
+You should add processors for all fields in your system that might contain symbol codes. The `'*'` wildcard applies the processor to items of all types.
+
+## Step 5: Register Your Symbol Replacer in system-variations.js
+
+Now you need to register your symbol replacer in `system-variations.js`:
+
+1. Update your import statement to include the `replaceSymbols` function:
+
+```javascript
+// Import both fieldProcessors and replaceSymbols from your system file
+import { fieldProcessors as yourSystemProcessors, replaceSymbols as yourSystemReplacer } from './systems/your-system.js';
+```
+
+2. Add your system to the `SYSTEM_SYMBOL_REPLACERS` registry:
+
+```javascript
+const SYSTEM_SYMBOL_REPLACERS = {
+  // Existing systems...
+  'starwarsffg': starWarsFFGReplacer,
+  
+  // Your system
+  'yoursystemid': yourSystemReplacer,
+  
+  // Other systems...
+};
+```
+
+Make sure to replace `'yoursystemid'` with your actual system ID as returned by `game.system.id` in Foundry.
+
+## Step 6: Understanding How Symbol Replacement Works
+
+When the LGS Item Viewer displays text content:
+
+1. For field-specific content:
+   - The module processes each field using your field processors
+   - Your `processText` function calls `replaceSymbols` to replace symbol codes
+
+2. For other text content:
+   - The module calls `replaceSystemSymbols(text)` in system-variations.js
+   - This function finds the appropriate replacer in `SYSTEM_SYMBOL_REPLACERS`
+   - It calls your registered `replaceSymbols` function on the text
+
+This two-part approach ensures symbols are replaced consistently wherever they appear.
+
+## Step 7: Testing Your Symbol Replacement
+
+To test your implementation:
+
+1. Create a test item or journal entry with your symbol codes (e.g., "[dmg]")
+2. View it in the LGS Item Viewer
+3. The code should be replaced with the proper symbol
+4. If it doesn't work:
+   - Check the browser console for errors
+   - Verify your system ID matches in the registry
+   - Confirm your regular expressions are correct
+
+## Adding Multiple Symbol Replacements
+
+You can expand your `replaceSymbols` function to handle multiple symbol types:
+
+```javascript
+export function replaceSymbols(text) {
+  if (!text || typeof text !== 'string') return text;
+  
+  // Damage symbol
+  text = text.replace(/\[dmg\]/gi, '<span class="damageSymbol">c</span>');
+  
+  // Critical hit symbol
+  text = text.replace(/\[crit\]/gi, '<span class="critSymbol">!</span>');
+  
+  // Success symbol
+  text = text.replace(/\[success\]/gi, '<span class="successSymbol">✓</span>');
+  
+  // Failure symbol
+  text = text.replace(/\[fail\]/gi, '<span class="failSymbol">✗</span>');
+  
+  return text;
+}
+```
+
+## Advanced: Handling Complex Symbol Sets
+
+Some systems have many symbols or complex replacement needs. Here's how to handle these scenarios:
+
+### Method 1: Object-Based Symbol Mapping
+
+```javascript
+export function replaceSymbols(text) {
+  if (!text || typeof text !== 'string') return text;
+  
+  // Define symbol mapping
+  const symbols = {
+    'dmg': { class: 'damageSymbol', char: 'c' },
+    'crit': { class: 'critSymbol', char: '!' },
+    'success': { class: 'successSymbol', char: '✓' },
+    'fail': { class: 'failSymbol', char: '✗' }
+  };
+  
+  // Process each symbol in the mapping
+  Object.entries(symbols).forEach(([code, data]) => {
+    const regex = new RegExp(`\\[${code}\\]`, 'gi');
+    text = text.replace(regex, `<span class="${data.class}">${data.char}</span>`);
+  });
+  
+  return text;
+}
+```
+
+This approach makes it easier to maintain a large set of symbols.
+
+### Method 2: Using HTML Entities for Special Characters
+
+If your symbols use special Unicode characters, you might need to use HTML entities:
+
+```javascript
+export function replaceSymbols(text) {
+  if (!text || typeof text !== 'string') return text;
+  
+  // Replace using HTML entities for special characters
+  text = text.replace(/\[heart\]/gi, '<span class="heartSymbol">&#10084;</span>');
+  text = text.replace(/\[arrow\]/gi, '<span class="arrowSymbol">&#10132;</span>');
+  
+  return text;
+}
+```
+
+## Conclusion
+
+By implementing a `replaceSymbols` function and registering it properly, you've enhanced your system's integration with the LGS Item Viewer. Players can now use simple text codes in their item descriptions, notes, and other text fields, and these will be automatically converted to the proper visual symbols when viewed through the module.
+
+Remember to document the available symbol codes for your system's users so they know what options they have when writing descriptions.
