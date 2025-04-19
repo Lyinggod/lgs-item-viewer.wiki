@@ -2,7 +2,7 @@
 
 The Item Viewer is a (mostly) system agnostic item viewer. It is designed view items, actors, and journals in compendiums. It uses tabs and compendium folders as part of its organizational system. Due to this generic nature, some aspects must be defined in the module or through customized code. This wiki covers how to do both.
 
-### Game System Variances (aka Define Everything)
+### Configuring the View (aka Defining Everything)
 
 Due to the nature of different game system implementations in Foundry, each item and its fields need to be defined in the module. Additionally, the names of the tab and what items that appear within the module must be defined. See the sidebar for this section.
 
