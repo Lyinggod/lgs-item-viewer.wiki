@@ -2,41 +2,26 @@
 
 For the viewer to work, some configuration must be performed. These are:
 
-* Determine Category Tabs
 * Define Compendium Folders
 * Modify Category Tabs (optional)
 * Defined Items and Fields
 * Define Catalog Viewer Journal
 
-## Determine Category Tabs
+## Defining Compendium Folders
 
-Tabs are used to group compendiums to aid with organization. 
+Compendiums folders must be created in the _Item Viewer_ folder. The module creates the following default tabs. To use these tabs, create the folder of the same names in the _Item Viewer_ folder. 
 
-There are 5 default tabs defined in the system. By default, the system assigns folders to these tabs of the same name.
-
+* Archetype
+* Career
+* Abilities
 * Talents
 * Equipment
-* Abilities
 
-If you wish to use these default tabs, create compendium folders of the same name within the _Item Viewer_ folder.
-
-If other organization is desired, such as by sourcebook or other means, determine that now.
+If other organization is desired, such as by sourcebook or other grouping, determine that now and create folders to reflect this. 
 
 The names of the folders inside the _Item Viewer_ folder does not matter, except that they must match the folder names defined in the module.
 
 **Note:** Subfolder within the tab folders will not be recognized. 
-
-## Compendium Folders
-
-The first folder to be defined is the main compendium. It must be names "Item Viewer".
-
-Inside this folder, create folders based on how you wish to organize your compendiums.
-
-## Compendium Preparation
-
-Proper configuration requires the creation of a compendium folder with the name _Item Viewer_. 
-
-Inside this folder, will be placed one folder for each tab that will be defined. These folders may hold any type of compendium but only items that have been defined will appear in the item viewer. The folders within the Item Viewer folder are used to organize compendiums into logical groups.
 
 ### Tab Configuration
 
@@ -45,15 +30,13 @@ Inside this folder, will be placed one folder for each tab that will be defined.
 
 The above images show the configuration of the tabs from _Configure Settings_ and the matching folder names in the compendium. All items in all compendiums in the folder will be combined by type and shown in tables when the tab is selected.
 
-**Note**: The example shown for tab configuration shows tab names and folder names with the same name. Folder names may be given any name so long as the correct name is recorded correctly in the configuration dialog.
+**Note**: The example shown for tab configuration shows tab names and folder names with the same name. Folder names may be given any name so the name in the Folder Name column matches the name of the folder in the _Item Viewer_ folder.
 
-Before the item viewer can be used, it must be configured by assigning a tab name and the name of the folder that will show the tab contents.
-
-**Tab Configuration Fields and Button Descrition**
+**Tab Configuration Fields and Button Description**
 
 - **+**: Add a new tab row
 - **Tab Name**: The name of the tab as shown in the viewer.
-- **Folder Name**: The name of the folder, inside the _Item Viewer_ Folder that is associated with the tab.
+- **Folder Name**: The name of the folder, inside the _Item Viewer_ folder that is associated with the tab.
 - **Hide Tab**: Hides the tab from players. The tab name will have a ban icon next to it in GM view.
 - **Export Button**: Shows a dialog that contains the saved tab information.
 - **Import Button**: Creates a dialog that allowed the exported data to be pasted into.
@@ -71,7 +54,9 @@ For the purposes of this module, an item is considered to be any actor or item s
 
 Before an item can be defined, its type and desired fields must be determined. The following are suggestions on determining the field paths.
 
-- If familiar with JSON, a (dummy) item can be exported and the contents examined.
+- If familiar with JSON, either:
+  - View the object in the browser console by getting the uuid from the title bar (left side button) and using ``await fromUuid(uuid)`` to view the item object in console.
+  - Export a (dummy) item and explore the contents examined.
 - Use the macros from the <a href="https://github.com/Lyinggod/lgs-item-viewer/tree/main/macros">macros folder</a> to view actors and items: _Show Actor Info_ and _Show Item Info_.
   - The macros will read items placed in folder _Field Test_.
   - The macros show the field paths and values with items.
@@ -83,36 +68,40 @@ _Macro Example_
 
 <img src="https://github.com/Lyinggod/lgs-item-viewer/blob/main/images/macro-example.jpg" width=400>
 
+The viewer shows the item name with the item type in parentheses. It then shows the fields available to that item that are stored as simple integers or text. 
+
+This example shows the first item as _Language (Language)_, which indicated that the item is named "Language" and of the item type "language", in parentheses, with 3 fields. 
+
+Values in the macro can be selected by dragging the mouse over the field name; ie. _system.description.value_
+
+**Note:** It is frequently advantageous to place as extreme dummy value into a field to easily identify the desired field in the macro.
+
 ### Defining Items and Fields
+
+Games systems use different items names and different field names, internally, to store their data. These must be determined and defined within the viewer.
+
+The _Configure Fields_ button allows for these to be stored.
+
+The following image shows an example of stored items and their fields. 
 
 <img src="https://github.com/Lyinggod/lgs-item-viewer/blob/main/images/configure-fields-dialog.jpg" width=400>
 
-**+ Add Item Type** button - Adds a new item block
+- **+ Add Item Type** button - Adds a new item block
+- **Import Button** - Same function as in defining tabs
+- **Export Button** - Same function as in defining tabs
+- **item Type**: This name of the type such as _weapon_, _armor_, _talent_, _npcaction_, etc. If using the macro, this is the value in parenthesis.
+- **Name**: The name of the field that the user will see. This can be anything.
+- **Object**: the full path of the field on the item. 
+  - For name, this will be _name_
+  - For everything else, this will usually start with "system" and be similar to _system.description_ or _system.brawn.value_. Using the macro image above, if defining the description field, this would be "system.description.value", as shown in the macro.
+- **Sort**: This sorts fields based on this number as the priority for sorting. The assumption is that the name field will have a 1 and other rows will leave this blank.
+- **!Center**: aka _Not Centered_. In grid view, cells will be centered unless this is checked.
 
-**Import Button** - Same function as in defining tabs
-
-**Export Button** - Same function as in defining tabs
-
-**item Type**: This name of the type such as _weapon_, _armor_, _talent_, _npcaction_, etc.
-
-**Name**: The name of the field that the user will see. This can be anything.
-
-**Object**: the full path of the field on the item. 
-- For name, this will be _name_
-- For journals, this is will be _journal_
-- For everythig else, this will usually start with "system" and be similar to _system.description_ or _system.brawn.value_.
-
-**Sort**: This sorts fields based on this number as the prioritiy for sorting. The assumption is that the name field will have a 1 and other rows will leave this blank.
-
-**!Center**: aka _Not Centered_. In grid view, cells will be centered unless this is checked.
-
-If a path is incorrect, the value _field?_ will be shown. 
+If a path is incorrect, the value _field?_ will be shown in the viewer. 
 
 ## **Journals**
 
-Journals only have one field, _Name_. Other fields that are automatically added should be deleted.
-
-<img src="https://github.com/Lyinggod/lgs-item-viewer/blob/main/images/journal-field-example.jpg" width=400>
+Journals are not required to be defined.
 
 **Drag and Drop**
 
