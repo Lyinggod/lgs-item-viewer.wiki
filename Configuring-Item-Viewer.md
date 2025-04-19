@@ -1,3 +1,37 @@
+## Configuration Summary
+
+For the viewer to work, some configuration must be performed. These are:
+
+* Determine Category Tabs
+* Define Compendium Folders
+* Modify Category Tabs (optional)
+* Defined Items and Fields
+* Define Catalog Viewer Journal
+
+## Determine Category Tabs
+
+Tabs are used to group compendiums to aid with organization. 
+
+There are 5 default tabs defined in the system. By default, the system assigns folders to these tabs of the same name.
+
+* Talents
+* Equipment
+* Abilities
+
+If you wish to use these default tabs, create compendium folders of the same name within the _Item Viewer_ folder.
+
+If other organization is desired, such as by sourcebook or other means, determine that now.
+
+The names of the folders inside the _Item Viewer_ folder does not matter, except that they must match the folder names defined in the module.
+
+**Note:** Subfolder within the tab folders will not be recognized. 
+
+## Compendium Folders
+
+The first folder to be defined is the main compendium. It must be names "Item Viewer".
+
+Inside this folder, create folders based on how you wish to organize your compendiums.
+
 ## Compendium Preparation
 
 Proper configuration requires the creation of a compendium folder with the name _Item Viewer_. 
