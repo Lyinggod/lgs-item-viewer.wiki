@@ -44,8 +44,6 @@ The above images show the configuration of the tabs from _Configure Settings_ an
 
 Drag and Drop rows to set the tab order.
 
-### Item Configuration
-
 Due to the agnostic nature of the viewer, tab names as well as items that will be viewed must be defined in the module via the _Define Fields_ button.
 
 For the purposes of this module, an item is considered to be any actor or item such as PC or a weapon, or journal.
@@ -80,7 +78,20 @@ Values in the macro can be selected by dragging the mouse over the field name; i
 
 Games systems use different items names and different field names, internally, to store their data. These must be determined and defined within the viewer.
 
-The _Configure Fields_ button allows for these to be stored.
+The _Configure Fields_ button is used to import or define items and fields.
+
+**Available System**
+
+Some systems are already defined. These are:
+
+- FFG Star Wars
+- Conan 2d20
+
+They may be found in the <a href="https://github.com/Lyinggod/lgs-item-viewer/tree/main/setting%20files"> Settings</a> folder. To use these, click on the file (or download) and copy the contents into memory. Then paste the contents into the _Import_ Button in the _Configure Fields_ dialog.
+
+**Other Systems**
+
+For other systems, this will need to be done manually by adding items and fields.
 
 The following image shows an example of stored items and their fields. 
 
