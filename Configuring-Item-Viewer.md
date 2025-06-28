@@ -9,7 +9,7 @@ For the viewer to work, some configuration must be performed. These are:
 
 ## Defining Compendium Folders
 
-Compendiums folders must be created in the _Item Viewer_ folder. The module creates the following default tabs. To use these tabs, create the folder of the same names in the _Item Viewer_ folder. 
+Item Viewer compendium folders contains the compendiums that are associated with a tab. The item viewer defaults to the following tabs and folders in Configure Settings. To use the default defined folders, create the following folders in the compendiums tab as the module does not create any compendium folders.
 
 * Archetype
 * Career
@@ -17,9 +17,9 @@ Compendiums folders must be created in the _Item Viewer_ folder. The module crea
 * Talents
 * Equipment
 
-If other organization is desired, such as by sourcebook or other grouping, determine that now and create folders to reflect this. 
+These folders do not need to be organized in any particular way but it is recommended that they be placed in a master folder such as _Item Viewer_ folder. 
 
-The names of the folders inside the _Item Viewer_ folder does not matter, except that they must match the folder names defined in the module.
+When customizing folder names, the only restriction is that they must match the folder names defined in the module.
 
 **Note:** Subfolder within the tab folders will not be recognized. 
 
